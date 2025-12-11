@@ -1,47 +1,95 @@
-NLP Service Phi-2 (Chatbot RAG đa tổ chức)
 
-# 1. Mở terminal (PowerShell / CMD / CMD / Git Bash đều được)
-# 2. Vào thư mục dự án
+# 🤖 NLP Service - Phi-2 (RAG Chatbot Multi-Tenant)
+
+Dự án cung cấp dịch vụ NLP backend sử dụng mô hình **Microsoft Phi-2**, hỗ trợ Embedding và Text Generation cho hệ thống Chatbot RAG đa tổ chức.
+
+---
+
+## 🛠️ Cài đặt & Thiết lập môi trường
+
+Đảm bảo bạn đã cài đặt **Python** (khuyên dùng 3.9 trở lên).
+
+### 1. Di chuyển vào thư mục dự án
+Mở terminal (PowerShell, CMD hoặc Git Bash) và chạy lệnh:
+```bash
 cd D:\DATN\nlp-service
+````
 
-# 3. Tạo môi trường ảo (khuyến khích, chỉ làm lần đầu)
+### 2\. Tạo môi trường ảo (Virtual Environment)
+
+Khuyên dùng để tránh xung đột thư viện.
+
+```bash
+# Windows
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux/Mac
+venv\Scripts\activate
 
-# 4. Cài các thư viện cần thiết (chỉ làm lần đầu)
+### 3\. Cài đặt thư viện phụ thuộc
+
 pip install -r requirements.txt
 
-# 5. Khởi động service
+-----
+
+## 🚀 Khởi chạy Service
+
+Sử dụng Uvicorn để chạy server:
+
 uvicorn app.main:app --reload --port 8000
 
-Lần đầu chạy đầu tiên: sẽ tự động tải model Phi-2 (~5 GB) từ Hugging Face → chờ 3–8 phút tùy tốc độ mạng.
-Các lần sau: chỉ mất 15–40 giây để khởi động.
-Kiểm tra service đã chạy ngon chưa
-Mở trình duyệt bất kỳ, gõ một trong các link sau:
+> **⚠️ Lưu ý quan trọng cho lần chạy đầu tiên:**
+>
+>   * Hệ thống sẽ tự động tải model **Phi-2 (\~5 GB)** từ Hugging Face.
+>   * Thời gian chờ: **3 – 8 phút** (tùy tốc độ mạng).
+>   * **Các lần sau:** Chỉ mất 15 – 40 giây để khởi động.
 
-Giao diện test đẹp nhất → http://localhost:8000/docs
+-----
 
+## 🧪 Kiểm tra hoạt động
 
-Kiểm tra nhanh → http://localhost:8000/health
-(nếu hiện {"status":"healthy","model":"microsoft/phi-2"} là OK)
+Sau khi khởi động thành công, bạn có thể kiểm tra service qua các đường dẫn sau:
 
-Test nhanh ngay trên trang Swagger
-1. Test embedding
+- **Giao diện API (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)  
+  *(Giao diện test trực quan nhất)*
 
-Tìm POST /embed → Try it out → dán JSON:
+- **Health Check:** [http://localhost:8000/health](http://localhost:8000/health)  
+  *(Trả về `{"status":"healthy"}` là OK)*
 
-JSON{
-  "text": "Trường Đại học A được thành lập năm 1954 và là một trong những trường đại học lâu đời nhất miền Bắc.",
-  "organization_id": 1
-}
-→ Execute → nhận về vector dài 2560 số → thành công!
-2. Test sinh câu trả lời
+-----
 
-Tìm POST /generate → Try it out → dán JSON:
+## 📝 Hướng dẫn Test nhanh (API Usage)
 
-JSON{
-  "query": "Trường Đại học A thành lập năm bao nhiêu?",
-  "context": "Trường Đại học A được thành lập ngày 15 tháng 11 năm 1954 tại Hà Nội. Đây là một trong những trường đại học lâu đời nhất Việt Nam.",
-  "organization_id": 1
-}
+Bạn có thể test trực tiếp trên giao diện Swagger UI hoặc dùng Postman.
+
+### 1\. Test Embedding (`POST /embed`)
+
+Chuyển đổi văn bản thành vector (2560 chiều).
+
+  * **Input JSON:**
+    ```json
+    {
+      "text": "Trường Đại học A được thành lập năm 1954 và là một trong những trường đại học lâu đời nhất miền Bắc.",
+      "organization_id": 1
+    }
+    ```
+  * **Kết quả mong đợi:** Mảng vector chứa các số thực.
+
+### 2\. Test Sinh câu trả lời (`POST /generate`)
+
+Sinh câu trả lời dựa trên ngữ cảnh (RAG).
+
+  * **Input JSON:**
+    ```json
+    {
+      "query": "Trường Đại học A thành lập năm bao nhiêu?",
+      "context": "Trường Đại học A được thành lập ngày 15 tháng 11 năm 1954 tại Hà Nội. Đây là một trong những trường đại học lâu đời nhất Việt Nam.",
+      "organization_id": 1
+    }
+    ```
+  * **Kết quả mong đợi:** Câu trả lời văn bản được sinh ra từ model.
+
+<!-- end list -->
+
+````
+
+***
+
